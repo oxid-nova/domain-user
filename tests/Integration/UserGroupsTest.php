@@ -35,6 +35,24 @@ final class UserGroupsTest extends TestCase
         self::assertSame('b2b', $found->mainGroup);
     }
 
+    /**
+     * PHP makes a number of an array key that is a text of digits. A key of a group stays a text.
+     */
+    public function testGroupKeyOfDigitsStaysAText(): void
+    {
+        $api = UserApi::migrated();
+        $user = $api->register('ada@example.com');
+        $api->groups()->create('0', 'Zero');
+        $api->groups()->create('10', 'Ten');
+        $api->groups()->assign($user->id, '10');
+        $api->groups()->assignMain($user->id, '0');
+
+        $found = $api->users()->find($user->id);
+
+        self::assertSame([['0', '10'], '0'], [$found?->groups, $found?->mainGroup]);
+        self::assertSame('0', $api->call('getCustomer', ['customerId' => $user->id])->body['customer_group'] ?? null);
+    }
+
     public function testNewMainGroupTakesThePlaceOfTheOldOne(): void
     {
         $api = UserApi::migrated();
