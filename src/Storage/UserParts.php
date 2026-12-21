@@ -49,8 +49,8 @@ final readonly class UserParts
                 $row->stringOrNull('price_list'),
             ),
             $addresses[$number] ?? [],
-            array_keys($groups[$number] ?? []),
-            array_search(true, $groups[$number] ?? [], true) ?: null,
+            $groups[$number][0] ?? [],
+            $groups[$number][1] ?? null,
         ), $rows, $numbers);
     }
 
@@ -106,8 +106,10 @@ final readonly class UserParts
     /**
      * @param list<int> $numbers
      *
-     * @return array<int, array<string, bool>> user number => group key => "is the main group", in the order
-     *                                         of the keys
+     * @return array<int, array{list<string>, string|null}> user number => the keys of its groups in their
+     *                                                      order, and the key of the main group. A key of
+     *                                                      digits must not be an array key: PHP makes a
+     *                                                      number of it.
      */
     private function groups(array $numbers): array
     {
@@ -122,7 +124,10 @@ final readonly class UserParts
         $groups = [];
         foreach ($rows as $values) {
             $row = new Row($values);
-            $groups[$row->integer('user_id')][$row->string('group_key')] = $row->flag('is_main');
+            $user = $row->integer('user_id');
+            $key = $row->string('group_key');
+            [$keys, $main] = $groups[$user] ?? [[], null];
+            $groups[$user] = [[...$keys, $key], $row->flag('is_main') ? $key : $main];
         }
 
         return $groups;
