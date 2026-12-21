@@ -99,7 +99,9 @@ final class AccessRightGroupsTest extends TestCase
     {
         $groups = UserApi::migrated()->accessRightGroups();
 
-        foreach (['', 'order', 'Order.place', 'order.place now', 'order.', '.place', str_repeat('a', 64) . '.' . str_repeat('b', 64)] as $right) {
+        $long = str_repeat('a', 64) . '.' . str_repeat('b', 64);
+
+        foreach (['', 'order', 'Order.place', 'order.place now', 'order.', '.place', $long] as $right) {
             try {
                 $groups->create('group', 'Group', ['order.place', $right]);
                 self::fail('The right "' . $right . '" was accepted.');

@@ -8,7 +8,6 @@ use OxidNova\Domain\User\AddressUse;
 use OxidNova\Domain\User\Tests\Support\UserApi;
 use OxidNova\Domain\User\Tests\Support\UserDatabase;
 use PHPUnit\Framework\TestCase;
-use stdClass;
 
 /**
  * GET /v1/customers/{customerId} of the public contract (sprint 11, story U-6). The container tests of the
@@ -30,7 +29,12 @@ final class GetCustomerTest extends TestCase
         $api->groups()->assignMain($user->id, 'b2b');
         $connection->update(
             'user_users',
-            ['external_id' => 'ERP-7', 'company' => 'Acme GmbH', 'vat_id' => 'DE123456789', 'price_list' => 'wholesale'],
+            [
+                'external_id' => 'ERP-7',
+                'company' => 'Acme GmbH',
+                'vat_id' => 'DE123456789',
+                'price_list' => 'wholesale',
+            ],
             ['public_id' => $user->id],
         );
 
@@ -61,7 +65,7 @@ final class GetCustomerTest extends TestCase
             'customer_group' => 'b2b',
             'price_list' => 'wholesale',
             'active' => true,
-            'addresses' => [$home, ['street' => 'Factory Road 5'] + $home],
+            'addresses' => [$home, array_replace($home, ['street' => 'Factory Road 5'])],
         ], $result->body);
     }
 
@@ -86,7 +90,6 @@ final class GetCustomerTest extends TestCase
             'active' => false,
             'addresses' => [],
         ], $result->body);
-        self::assertNotInstanceOf(stdClass::class, $result->body['addresses']);
     }
 
     public function testCustomerThatThePlatformDoesNotHaveIsNotFound(): void

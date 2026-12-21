@@ -72,7 +72,8 @@ final class UserGroupsTest extends TestCase
 
         $api->groups()->assignMain($ada->id, 'b2b');
 
-        self::assertSame([[], null], [$api->users()->find($grace->id)?->groups, $api->users()->find($grace->id)?->mainGroup]);
+        $other = $api->users()->find($grace->id);
+        self::assertSame([[], null], [$other?->groups, $other?->mainGroup]);
     }
 
     public function testSecondGroupWithTheKeyIsRefused(): void

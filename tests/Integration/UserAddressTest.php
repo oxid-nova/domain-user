@@ -37,7 +37,8 @@ final class UserAddressTest extends TestCase
     {
         $api = UserApi::migrated();
         $user = $api->register('ada@example.com');
-        $address = new Address(new Recipient(null, 'Miller', null, null, null), 'Main Street 1', null, '79098', 'Freiburg', null, 'DE');
+        $recipient = new Recipient(null, 'Miller', null, null, null);
+        $address = new Address($recipient, 'Main Street 1', null, '79098', 'Freiburg', null, 'DE');
 
         $api->users()->saveAddress($user->id, 'home', $address);
 
@@ -146,6 +147,7 @@ final class UserAddressTest extends TestCase
     public static function addressesThatAreNotValid(): iterable
     {
         $recipient = new Recipient('Ada', 'Miller', null, null, null);
+        $unnamed = new Recipient('Ada', '', null, null, null);
         yield 'country that is no ISO code' => ['home', UserApi::address('Main Street 1', 'Germany'), 'country'];
         yield 'country in small letters' => ['home', UserApi::address('Main Street 1', 'de'), 'country'];
         yield 'no street' => ['home', UserApi::address(''), 'street'];
@@ -154,7 +156,7 @@ final class UserAddressTest extends TestCase
         yield 'key that is too long' => [str_repeat('k', 65), UserApi::address(), 'address_key'];
         yield 'no last name' => [
             'home',
-            new Address(new Recipient('Ada', '', null, null, null), 'Main Street 1', null, '79098', 'Freiburg', null, 'DE'),
+            new Address($unnamed, 'Main Street 1', null, '79098', 'Freiburg', null, 'DE'),
             'last_name',
         ];
         yield 'postal code that is too long' => [

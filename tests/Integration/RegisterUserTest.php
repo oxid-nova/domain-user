@@ -126,7 +126,10 @@ final class RegisterUserTest extends TestCase
             new Registration(str_repeat('a', 250) . '@example.com', $password, 'Ada', 'Miller'),
             'email',
         ];
-        yield 'password of 9 characters' => [new Registration('a@example.com', '123456789', 'Ada', 'Miller'), 'password'];
+        yield 'password of 9 characters' => [
+            new Registration('a@example.com', '123456789', 'Ada', 'Miller'),
+            'password',
+        ];
         yield 'no last name' => [new Registration('a@example.com', $password, 'Ada', ' '), 'last_name'];
         yield 'last name that is too long' => [
             new Registration('a@example.com', $password, 'Ada', str_repeat('m', 101)),

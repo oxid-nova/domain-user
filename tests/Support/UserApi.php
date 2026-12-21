@@ -43,8 +43,11 @@ final readonly class UserApi
         $container->register(Connection::class, Connection::class)->setSynthetic(true);
         $container->register(EventRecorder::class, EventRecorder::class)->setSynthetic(true);
         $module->registerServices($container);
-        foreach ([Users::class, Groups::class, AccessRightGroups::class, ...$module->apiOperations()] as $service) {
-            $container->findDefinition($service)->setPublic(true);
+        foreach ([Users::class, Groups::class, AccessRightGroups::class] as $interface) {
+            $container->getAlias($interface)->setPublic(true);
+        }
+        foreach ($module->apiOperations() as $service) {
+            $container->getDefinition($service)->setPublic(true);
         }
         $container->compile();
         $events = new RecordedEvents();
